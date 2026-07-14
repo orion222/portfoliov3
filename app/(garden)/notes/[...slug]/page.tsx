@@ -7,6 +7,7 @@ import { noteComponents } from '@/features/notes/lib/note-components'
 import { Backlinks } from '@/features/notes/components/Backlinks'
 import { Toc } from '@/features/notes/components/Toc'
 import { flattenToc } from '@/features/notes/lib/toc'
+import { FadeIn } from '@/features/shared/motion/FadeIn'
 
 type BacklinkEntry = { slug: string; title: string; summary?: string }
 
@@ -53,7 +54,9 @@ export default async function NotePage({ params }: { params: Promise<{ slug: str
     <div className="mx-auto max-w-2xl px-6 py-12">
       <Toc headings={headings} />
       <article className="prose">
-        <h1>{note.title}</h1>
+        <FadeIn>
+          <h1>{note.title}</h1>
+        </FadeIn>
         <MDXContent code={note.content} components={noteComponents} />
         <Backlinks items={backlinks} />
       </article>
