@@ -6,7 +6,10 @@ import { RecentNotes } from '@/features/portfolio/components/RecentNotes'
 
 export function generateMetadata(): Metadata {
   return {
-    title: 'Orion Chen',
+    // No `title` here: the root layout's `title.default` already renders
+    // "Orion Chen" for this page. Setting a same-text string here would
+    // instead run through the root's `title.template` and render as
+    // "Orion Chen | Orion Chen".
     description:
       'Portfolio and digital garden of Orion Chen — case studies of shipped projects, alongside notes on the things I am learning.',
   }
