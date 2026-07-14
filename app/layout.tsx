@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Space_Grotesk } from "next/font/google";
 import { ThemeProvider } from "@/features/shared/chrome/theme-provider";
 import { Nav } from "@/features/shared/chrome/Nav";
 import { Footer } from "@/features/shared/chrome/Footer";
@@ -12,6 +12,16 @@ const geistSans = Geist({
 
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
+  subsets: ["latin"],
+});
+
+// Display face for headings (h1s + .prose h1/h2/h3/h4) — a distinct
+// grotesk-style face from the body font, self-hosted via next/font so no
+// runtime request ever hits fonts.googleapis.com/fonts.gstatic.com. Weight
+// omitted: Space Grotesk supports a variable weight axis (300-700), which
+// next/font uses by default when no fixed weight is requested.
+const spaceGrotesk = Space_Grotesk({
+  variable: "--font-display",
   subsets: ["latin"],
 });
 
@@ -54,7 +64,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${spaceGrotesk.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       <body className="min-h-full flex flex-col">

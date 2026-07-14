@@ -21,7 +21,7 @@ export default function NotesIndexPage() {
 
   return (
     <div className="mx-auto max-w-2xl px-6 py-12">
-      <h1 className="mb-8 text-3xl font-semibold">Notes</h1>
+      <h1 className="mb-8 font-heading text-3xl font-semibold">Notes</h1>
 
       <section className="mb-12">
         <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted-foreground">

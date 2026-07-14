@@ -10,7 +10,7 @@ export function generateMetadata(): Metadata {
 export default function AboutPage() {
   return (
     <div className="mx-auto max-w-5xl px-6 py-12">
-      <h1 className="mb-8 text-4xl font-semibold">About</h1>
+      <h1 className="mb-8 font-heading text-4xl font-semibold">About</h1>
 
       {/* Bio Section */}
       <section className="mb-12">
@@ -28,7 +28,7 @@ export default function AboutPage() {
 
       {/* What I Do Section */}
       <section className="mb-12">
-        <h2 className="mb-4 text-2xl font-semibold">What I do</h2>
+        <h2 className="mb-4 font-heading text-2xl font-semibold">What I do</h2>
         <ul className="space-y-3 text-foreground/80">
           <li className="flex gap-3">
             <span className="text-primary">→</span>
@@ -63,7 +63,7 @@ export default function AboutPage() {
 
       {/* Links Section */}
       <section>
-        <h2 className="mb-4 text-2xl font-semibold">Links</h2>
+        <h2 className="mb-4 font-heading text-2xl font-semibold">Links</h2>
         <div className="space-y-2">
           <p>
             <a
