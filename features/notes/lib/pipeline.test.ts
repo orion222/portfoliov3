@@ -54,6 +54,16 @@ describe('velite content pipeline', () => {
     expect(backlinks.some((b) => b.slug === 'engineering/ownership')).toBe(true)
   })
 
+  it('excludes unpublished notes (publish: false) from the built notes collection', () => {
+    const draft = notes.find((n) => n.slug === 'engineering/draft')
+    expect(draft).toBeUndefined()
+  })
+
+  it('excludes unpublished notes from link-index.json outbound/backlinks', () => {
+    expect(linkIndex.outbound['engineering/draft']).toBeUndefined()
+    expect(linkIndex.backlinks['engineering/draft']).toBeUndefined()
+  })
+
   it('builds the projects collection with the example fixture', () => {
     const example = projects.find((p) => p.slug === 'example')
     expect(example).toBeDefined()

@@ -16,30 +16,45 @@ import { remarkMedia } from './features/notes/plugins/remark-media'
 
 // Build the wikilink resolver from a first pass over raw frontmatter/titles,
 // so it's available before the collection's markdown/schema pipeline runs.
+//
+// Only `publish: true` notes are included: an unpublished note is not a
+// valid link target, so a wikilink pointing at one must resolve as
+// non-existent (rendered as plain text + build warning), same as a link to a
+// note that doesn't exist at all.
 async function loadResolver() {
   const contentRoot = path.join(process.cwd(), 'content')
   const files = await fg('notes/**/*.md', { cwd: contentRoot })
-  const notes = files.map((rel) => {
-    const raw = fs.readFileSync(path.join(contentRoot, rel), 'utf8')
-    const { data } = matter(raw)
-    return {
+  const notes = files
+    .map((rel) => {
+      const raw = fs.readFileSync(path.join(contentRoot, rel), 'utf8')
+      return { rel, data: matter(raw).data }
+    })
+    .filter(({ data }) => data.publish === true)
+    .map(({ rel, data }) => ({
       slug: filePathToSlug(rel),
       title: (data.title as string | undefined) ?? rel,
       aliases: (data.aliases as string[] | undefined) ?? [],
-    }
-  })
+    }))
   return buildResolver(notes)
 }
 
 const resolver = await loadResolver() // top-level await in ESM config
+
+// Validates a `YYYY-MM-DD` date string without reformatting it: Velite's
+// built-in `s.isodate()` re-stringifies via `new Date(v).toISOString()`,
+// which would turn `2026-01-02` into `2026-01-02T00:00:00.000Z` and change
+// the value every consumer (RSS `pubDate`, `localeCompare` date sorts,
+// rendered dates) already relies on. A plain regex keeps the string exactly
+// as authored while still failing the build on anything malformed.
+const isoDateString = () => s.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'must be YYYY-MM-DD')
 
 // Base object schema (kept un-transformed so it can still be `.extend()`-ed —
 // Zod's `.transform()` wraps a ZodObject in a ZodEffects, which has no `.extend()`).
 const noteFrontmatterObject = s.object({
   title: s.string(),
   publish: s.boolean(),
-  created: s.string(),
-  updated: s.string().optional(),
+  created: isoDateString(),
+  updated: isoDateString().optional(),
   tags: s.array(s.string()).default([]),
   summary: s.string().optional(),
   aliases: s.array(s.string()).default([]),
@@ -82,7 +97,7 @@ const projects = defineCollection({
   schema: s.object({
     title: s.string(),
     summary: s.string(),
-    date: s.string(),
+    date: isoDateString(),
     cover: s.image().optional(),
     tags: s.array(s.string()).default([]),
     slug: s.slug('projects'),
@@ -103,6 +118,14 @@ export default defineConfig({
     rehypePlugins: [rehypeSlug, [rehypeShiki, { themes: { light: 'github-light', dark: 'github-dark' } }]],
   },
   prepare: (data) => {
+    // Enforce the `publish: true` gate at the data layer, not just upstream
+    // in `scripts/sync-notes.ts`. Filtering here means every consumer of
+    // `#site/content`'s `notes` (note/tag/garden pages, RSS, sitemap, OG
+    // images) automatically sees published-only notes, with no per-consumer
+    // filtering to forget. Must happen before the link index is built so
+    // backlinks/orphans are computed from the published set too — an
+    // unpublished note can't appear as a backlink target for a published one.
+    data.notes = data.notes.filter((n) => n.publish === true)
     const idx = buildLinkIndex(
       data.notes.map((n) => ({
         slug: n.slug,
