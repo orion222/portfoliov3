@@ -26,7 +26,18 @@ export async function generateMetadata({
   const { slug } = await params
   const note = findNote(slug.join('/'))
   if (!note) return {}
-  return { title: note.title, description: note.summary }
+  return {
+    title: note.title,
+    description: note.summary,
+    // Notes live under a catch-all route segment, where Next.js can't
+    // colocate an `opengraph-image` file (see the comment in
+    // `app/notes-og/[...slug]/route.tsx` for why). Point at that sibling
+    // Route Handler manually instead of relying on file-convention
+    // auto-detection, which works for `/projects/[slug]` but not here.
+    openGraph: {
+      images: [{ url: `/notes-og/${note.slug}`, width: 1200, height: 630, alt: note.title }],
+    },
+  }
 }
 
 export default async function NotePage({ params }: { params: Promise<{ slug: string[] }> }) {
