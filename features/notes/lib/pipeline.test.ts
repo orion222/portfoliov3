@@ -10,6 +10,14 @@ type BuiltNote = {
   outboundSlugs?: string[]
 }
 
+type BuiltProject = {
+  slug: string
+  title: string
+  summary: string
+  date: string
+  tags: string[]
+}
+
 type LinkIndex = {
   outbound: Record<string, string[]>
   backlinks: Record<string, { slug: string; title: string; summary?: string }[]>
@@ -21,11 +29,13 @@ const root = process.cwd()
 describe('velite content pipeline', () => {
   let notes: BuiltNote[]
   let linkIndex: LinkIndex
+  let projects: BuiltProject[]
 
   beforeAll(() => {
     execSync('pnpm velite build', { cwd: root, stdio: 'inherit' })
     notes = JSON.parse(fs.readFileSync(path.join(root, '.velite/notes.json'), 'utf8'))
     linkIndex = JSON.parse(fs.readFileSync(path.join(root, '.velite/link-index.json'), 'utf8'))
+    projects = JSON.parse(fs.readFileSync(path.join(root, '.velite/projects.json'), 'utf8'))
   }, 60_000)
 
   it('builds a note with slug engineering/rust', () => {
@@ -42,5 +52,11 @@ describe('velite content pipeline', () => {
   it('writes link-index.json with backlinks inverting the ownership -> rust link', () => {
     const backlinks = linkIndex.backlinks['engineering/rust'] ?? []
     expect(backlinks.some((b) => b.slug === 'engineering/ownership')).toBe(true)
+  })
+
+  it('builds the projects collection with the example fixture', () => {
+    const example = projects.find((p) => p.slug === 'example')
+    expect(example).toBeDefined()
+    expect(example?.title).toBe('Example Project')
   })
 })

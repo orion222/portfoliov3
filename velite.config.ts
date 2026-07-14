@@ -65,9 +65,23 @@ const notes = defineCollection({
     })),
 })
 
+const projects = defineCollection({
+  name: 'Project',
+  pattern: 'projects/**/*.mdx',
+  schema: s.object({
+    title: s.string(),
+    summary: s.string(),
+    date: s.string(),
+    cover: s.image().optional(),
+    tags: s.array(s.string()).default([]),
+    slug: s.slug('projects'),
+    content: s.mdx(),
+  }),
+})
+
 export default defineConfig({
   root: 'content',
-  collections: { notes },
+  collections: { notes, projects },
   // NOTE: `content` uses `s.mdx()`, which reads plugins from the `mdx` config
   // key (not `markdown`, which only applies to `s.markdown()` string fields).
   mdx: {
