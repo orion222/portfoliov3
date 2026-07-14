@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+@plugin "@tailwindcss/typography";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -126,5 +127,45 @@
   }
   html {
     @apply font-sans;
+  }
+}
+
+/* Note prose theme: modest overrides on top of @tailwindcss/typography. */
+@layer base {
+  .prose {
+    max-width: 70ch;
+    --tw-prose-links: var(--primary);
+    --tw-prose-bold: var(--foreground);
+    --tw-prose-quotes: var(--muted-foreground);
+  }
+
+  .prose :is(h2, h3, h4) {
+    margin-top: 2em;
+    margin-bottom: 0.75em;
+  }
+
+  /* Inline code (not fenced code blocks): drop the default backtick
+     quotes in favor of a padded, rounded background chip. */
+  .prose :not(pre) > code {
+    border-radius: 0.3em;
+    background-color: var(--secondary);
+    padding-inline: 0.35em;
+    padding-block: 0.15em;
+    font-weight: 500;
+  }
+  .prose :not(pre) > code::before,
+  .prose :not(pre) > code::after {
+    content: none;
+  }
+
+  /* Breathing room around blockquotes / callouts. */
+  .prose blockquote,
+  .prose aside {
+    margin-block: 1.5em;
+  }
+
+  /* ==highlighted== text from remark-flexible-markers renders as <mark>. */
+  .prose mark {
+    @apply rounded-sm bg-yellow-200/60 px-1 py-0.5 dark:bg-yellow-500/25;
   }
 }
