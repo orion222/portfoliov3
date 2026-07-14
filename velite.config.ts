@@ -4,6 +4,7 @@ import fg from 'fast-glob'
 import matter from 'gray-matter'
 import { defineConfig, defineCollection, s } from 'velite'
 import rehypeShiki from '@shikijs/rehype'
+import rehypeSlug from 'rehype-slug'
 import remarkFlexibleMarkers from 'remark-flexible-markers'
 import { filePathToSlug } from './features/notes/lib/slug'
 import { buildResolver } from './features/notes/lib/link-resolver'
@@ -56,6 +57,7 @@ const notes = defineCollection({
     .extend({
       path: s.path(), // content-relative path
       content: s.mdx(), // renderable component body
+      toc: s.toc(), // heading tree ({title,url,items}[]) for the Toc sidebar
       outboundSlugs: s.raw().transform((raw) => collectOutboundSlugs(raw, resolver)),
     })
     .transform((data) => ({
@@ -86,7 +88,10 @@ export default defineConfig({
   // key (not `markdown`, which only applies to `s.markdown()` string fields).
   mdx: {
     remarkPlugins: [remarkMedia, [remarkWikilink, { resolver }], remarkCallouts, remarkFlexibleMarkers],
-    rehypePlugins: [[rehypeShiki, { themes: { light: 'github-light', dark: 'github-dark' } }]],
+    // rehypeSlug runs before rehypeShiki so headings get `id`s (via the same
+    // github-slugger algorithm `s.toc()` uses internally) that the Toc
+    // component's anchor links resolve against.
+    rehypePlugins: [rehypeSlug, [rehypeShiki, { themes: { light: 'github-light', dark: 'github-dark' } }]],
   },
   prepare: (data) => {
     const idx = buildLinkIndex(
