@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { ThemeProvider } from "@/features/shared/chrome/theme-provider";
+import { Nav } from "@/features/shared/chrome/Nav";
+import { Footer } from "@/features/shared/chrome/Footer";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -56,7 +58,11 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <body className="min-h-full flex flex-col">
-        <ThemeProvider>{children}</ThemeProvider>
+        <ThemeProvider>
+          <Nav />
+          <main className="flex flex-1 flex-col">{children}</main>
+          <Footer />
+        </ThemeProvider>
       </body>
     </html>
   );
