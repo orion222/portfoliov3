@@ -15,13 +15,13 @@ export default function AboutPage() {
       {/* Bio Section */}
       <section className="mb-12">
         <p className="mb-4 text-lg leading-relaxed text-foreground/80">
-          Hi, I'm [Your name]. I'm a designer and developer passionate about creating beautiful,
+          Hi, I&apos;m [Your name]. I&apos;m a designer and developer passionate about creating beautiful,
           functional digital experiences. With a background in [your background], I bring a
           comprehensive perspective to every project I work on.
         </p>
         <p className="text-lg leading-relaxed text-foreground/80">
-          This portfolio showcases some of the projects I've built and shipped, alongside notes
-          on the things I'm learning. I believe in thoughtful design, clean code, and shipping
+          This portfolio showcases some of the projects I&apos;ve built and shipped, alongside notes
+          on the things I&apos;m learning. I believe in thoughtful design, clean code, and shipping
           work that matters.
         </p>
       </section>

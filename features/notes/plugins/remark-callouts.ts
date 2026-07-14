@@ -1,13 +1,15 @@
 import type { Plugin } from 'unified'
 import { visit } from 'unist-util-visit'
+import type { Root } from 'mdast'
 
 const HEADER = /^\[!(\w+)\]\s*(.*)$/
 
-export const remarkCallouts: Plugin<[]> = () => (tree) => {
-  visit(tree, 'blockquote', (node: any) => {
-    const first = node.children?.[0]
-    const firstText = first?.type === 'paragraph' ? first.children?.[0] : undefined
-    if (firstText?.type !== 'text') return
+export const remarkCallouts: Plugin<[], Root> = () => (tree) => {
+  visit(tree, 'blockquote', (node) => {
+    const first = node.children[0]
+    if (!first || first.type !== 'paragraph') return
+    const firstText = first.children[0]
+    if (!firstText || firstText.type !== 'text') return
     const nl = firstText.value.indexOf('\n')
     const firstLine = nl === -1 ? firstText.value : firstText.value.slice(0, nl)
     const m = HEADER.exec(firstLine)
