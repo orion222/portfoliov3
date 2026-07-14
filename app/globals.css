@@ -130,42 +130,45 @@
   }
 }
 
-/* Note prose theme: modest overrides on top of @tailwindcss/typography. */
-@layer base {
-  .prose {
-    max-width: 70ch;
-    --tw-prose-links: var(--primary);
-    --tw-prose-bold: var(--foreground);
-    --tw-prose-quotes: var(--muted-foreground);
-  }
+/* Note prose theme: modest overrides on top of @tailwindcss/typography.
+   Deliberately UNLAYERED (not wrapped in @layer): @tailwindcss/typography
+   emits its `.prose` rules into the `utilities` layer, which in Tailwind v4's
+   fixed layer order (theme, base, components, utilities) always beats `base`.
+   Unlayered rules outrank ALL layered rules regardless of layer order or
+   specificity, so these overrides reliably win over typography's defaults. */
+.prose {
+  max-width: 70ch;
+  --tw-prose-links: var(--primary);
+  --tw-prose-bold: var(--foreground);
+  --tw-prose-quotes: var(--muted-foreground);
+}
 
-  .prose :is(h2, h3, h4) {
-    margin-top: 2em;
-    margin-bottom: 0.75em;
-  }
+.prose :is(h2, h3, h4) {
+  margin-top: 2em;
+  margin-bottom: 0.75em;
+}
 
-  /* Inline code (not fenced code blocks): drop the default backtick
-     quotes in favor of a padded, rounded background chip. */
-  .prose :not(pre) > code {
-    border-radius: 0.3em;
-    background-color: var(--secondary);
-    padding-inline: 0.35em;
-    padding-block: 0.15em;
-    font-weight: 500;
-  }
-  .prose :not(pre) > code::before,
-  .prose :not(pre) > code::after {
-    content: none;
-  }
+/* Inline code (not fenced code blocks): drop the default backtick
+   quotes in favor of a padded, rounded background chip. */
+.prose :not(pre) > code {
+  border-radius: 0.3em;
+  background-color: var(--secondary);
+  padding-inline: 0.35em;
+  padding-block: 0.15em;
+  font-weight: 500;
+}
+.prose :not(pre) > code::before,
+.prose :not(pre) > code::after {
+  content: none;
+}
 
-  /* Breathing room around blockquotes / callouts. */
-  .prose blockquote,
-  .prose aside {
-    margin-block: 1.5em;
-  }
+/* Breathing room around blockquotes / callouts. */
+.prose blockquote,
+.prose aside {
+  margin-block: 1.5em;
+}
 
-  /* ==highlighted== text from remark-flexible-markers renders as <mark>. */
-  .prose mark {
-    @apply rounded-sm bg-yellow-200/60 px-1 py-0.5 dark:bg-yellow-500/25;
-  }
+/* ==highlighted== text from remark-flexible-markers renders as <mark>. */
+.prose mark {
+  @apply rounded-sm bg-yellow-200/60 px-1 py-0.5 dark:bg-yellow-500/25;
 }
