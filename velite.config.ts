@@ -55,6 +55,15 @@ const notes = defineCollection({
   pattern: 'notes/**/*.md',
   schema: noteFrontmatterObject
     .extend({
+      // Normalize tags (trim + lowercase + dedupe) at the source so every
+      // consumer — the resolver, `groupByTag`, the `/notes/tags/[tag]` routes,
+      // and RSS — sees consistent keys. Without this, `Rust` and `rust` would
+      // generate two static params that silently collide on case-insensitive
+      // filesystems (macOS/Windows), overwriting each other with no build error.
+      tags: s
+        .array(s.string())
+        .default([])
+        .transform((arr) => [...new Set(arr.map((t) => t.trim().toLowerCase()))]),
       path: s.path(), // content-relative path
       content: s.mdx(), // renderable component body
       toc: s.toc(), // heading tree ({title,url,items}[]) for the Toc sidebar
