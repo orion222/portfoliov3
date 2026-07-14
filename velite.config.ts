@@ -1,5 +1,36 @@
+import fs from 'node:fs'
+import path from 'node:path'
+import fg from 'fast-glob'
+import matter from 'gray-matter'
 import { defineConfig, defineCollection, s } from 'velite'
+import rehypeShiki from '@shikijs/rehype'
+import remarkFlexibleMarkers from 'remark-flexible-markers'
 import { filePathToSlug } from './features/notes/lib/slug'
+import { buildResolver } from './features/notes/lib/link-resolver'
+import { collectOutboundSlugs } from './features/notes/lib/collect-links'
+import { buildLinkIndex } from './features/notes/lib/link-index'
+import { remarkWikilink } from './features/notes/plugins/remark-wikilink'
+import { remarkCallouts } from './features/notes/plugins/remark-callouts'
+import { remarkMedia } from './features/notes/plugins/remark-media'
+
+// Build the wikilink resolver from a first pass over raw frontmatter/titles,
+// so it's available before the collection's markdown/schema pipeline runs.
+async function loadResolver() {
+  const contentRoot = path.join(process.cwd(), 'content')
+  const files = await fg('notes/**/*.md', { cwd: contentRoot })
+  const notes = files.map((rel) => {
+    const raw = fs.readFileSync(path.join(contentRoot, rel), 'utf8')
+    const { data } = matter(raw)
+    return {
+      slug: filePathToSlug(rel),
+      title: (data.title as string | undefined) ?? rel,
+      aliases: (data.aliases as string[] | undefined) ?? [],
+    }
+  })
+  return buildResolver(notes)
+}
+
+const resolver = await loadResolver() // top-level await in ESM config
 
 // Base object schema (kept un-transformed so it can still be `.extend()`-ed —
 // Zod's `.transform()` wraps a ZodObject in a ZodEffects, which has no `.extend()`).
@@ -25,6 +56,7 @@ const notes = defineCollection({
     .extend({
       path: s.path(), // content-relative path
       content: s.mdx(), // renderable component body
+      outboundSlugs: s.raw().transform((raw) => collectOutboundSlugs(raw, resolver)),
     })
     .transform((data) => ({
       ...data,
@@ -33,4 +65,26 @@ const notes = defineCollection({
     })),
 })
 
-export default defineConfig({ root: 'content', collections: { notes } })
+export default defineConfig({
+  root: 'content',
+  collections: { notes },
+  // NOTE: `content` uses `s.mdx()`, which reads plugins from the `mdx` config
+  // key (not `markdown`, which only applies to `s.markdown()` string fields).
+  mdx: {
+    remarkPlugins: [remarkMedia, [remarkWikilink, { resolver }], remarkCallouts, remarkFlexibleMarkers],
+    rehypePlugins: [[rehypeShiki, { themes: { light: 'github-light', dark: 'github-dark' } }]],
+  },
+  prepare: (data) => {
+    const idx = buildLinkIndex(
+      data.notes.map((n) => ({
+        slug: n.slug,
+        title: n.title,
+        summary: n.summary,
+        outboundSlugs: n.outboundSlugs ?? [],
+      }))
+    )
+    const dir = path.join(process.cwd(), '.velite')
+    fs.mkdirSync(dir, { recursive: true })
+    fs.writeFileSync(path.join(dir, 'link-index.json'), JSON.stringify(idx))
+  },
+})
